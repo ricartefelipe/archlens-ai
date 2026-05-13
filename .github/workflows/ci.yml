@@ -1,4 +1,4 @@
-# Fase 10 — integração contínua (Maven, Next.js, worker Python).
+# Integração contínua: Maven/Quarkus, Next.js e worker Python.
 
 name: CI
 
