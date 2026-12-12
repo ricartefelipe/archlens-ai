@@ -37,6 +37,7 @@ frontend/out/
 frontend/.env*.local
 frontend/npm-debug.log*
 frontend/.turbo/
+frontend/AGENTS.md
 
 *.env.local
 e2e/node_modules/
