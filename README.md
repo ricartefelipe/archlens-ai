@@ -8,7 +8,7 @@ O ArchLens combina análise estática de código e artefatos técnicos, consulta
 
 | Camada | Tecnologia |
 |--------|------------|
-| Backend | Java 21, Quarkus 3.35, REST |
+| Backend | Java 21, Quarkus 3.40, REST |
 | Dados | PostgreSQL 16, pgvector, Liquibase |
 | Cache | Redis 7 |
 | Autenticação | Keycloak (OIDC), JWT no backend |
