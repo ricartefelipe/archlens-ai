@@ -70,6 +70,16 @@
             "access.token.claim": "true",
             "jsonType.label": "String"
           }
+        },
+        {
+          "name": "api-audience-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "archlens-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
         }
       ]
     },
@@ -104,6 +114,16 @@
             "id.token.claim": "true",
             "access.token.claim": "true",
             "jsonType.label": "String"
+          }
+        },
+        {
+          "name": "api-audience-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "archlens-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
           }
         }
       ]
