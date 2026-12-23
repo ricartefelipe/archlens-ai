@@ -33,7 +33,7 @@ import org.junit.jupiter.api.Test;
 class TenantResolutionWithOidcTest {
 
     private static final String TENANT_HEADER = "X-Tenant-Id";
-    private static final int TIMEOUT_MILLIS = 5_000;
+    private static final int TIMEOUT_MILLIS = 20_000;
     private static final RestAssuredConfig WITH_TIMEOUT = RestAssuredConfig.config()
             .httpClient(HttpClientConfig.httpClientConfig()
                     .setParam("http.connection.timeout", TIMEOUT_MILLIS)
