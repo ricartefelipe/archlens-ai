@@ -190,6 +190,10 @@ archlens:
     # key) e o X-Tenant-Id não o troca. Ligado, a requisição sem credencial usa
     # o tenant do cabeçalho; só os perfis dev e test fazem isso, porque rodam
     # sem OIDC. Desligado, ela recebe 401 nas rotas fora de /public.
+    # Nunca ligue fora de dev e teste, nem pela variável de ambiente
+    # ARCHLENS_TENANT_ALLOW_ANONYMOUS_HEADER: ligada, o filtro volta a aceitar
+    # o tenant do cabeçalho em requisição sem credencial, e só a regra de
+    # caminho de /v1 continua a barrá-la.
     allow-anonymous-header: false
   report:
     brand-name: ${ARCHLENS_REPORT_BRAND_NAME:ArchLens}
