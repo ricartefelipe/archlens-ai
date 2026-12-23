@@ -11,8 +11,17 @@ import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
+/**
+ * Autentica pelo cabeçalho {@code X-Api-Key}.
+ *
+ * Não leva a anotação {@code @HttpAuthenticationMechanism}: ela serve para
+ * escolher o mecanismo de um endpoint e, sem outra anotação de papel, torna
+ * os métodos da classe anotada {@code @Authenticated}. Aqui isso protegia o
+ * próprio {@link #authenticate}: a checagem esperava a identidade que esse
+ * método estava calculando, e a requisição sem credencial ficava pendente
+ * para sempre na primeira leitura da identidade.
+ */
 @ApplicationScoped
-@io.quarkus.vertx.http.runtime.security.annotation.HttpAuthenticationMechanism("api-key")
 @Priority(401)
 public class ApiKeyAuthenticationMechanism
         implements io.quarkus.vertx.http.runtime.security.HttpAuthenticationMechanism {
