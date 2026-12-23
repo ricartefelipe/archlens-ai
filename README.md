@@ -54,7 +54,12 @@ docker compose up -d
 - Swagger UI: `http://localhost:8080/q/swagger-ui`
 - Health: `http://localhost:8080/q/health`
 
-Header opcional: `X-Tenant-Id` (fallback `default`). As respostas incluem `X-Correlation-Id`.
+Tenant: em produção ele vem da credencial (claim `tenant_id` do token ou tenant da API key), e
+`X-Tenant-Id` não o troca; requisição sem credencial fora de `/public` recebe `401`, e
+credencial sem `tenant_id` recebe `403`. Só em `quarkus:dev` e nos testes, que rodam sem
+OIDC (`archlens.tenant.allow-anonymous-header`), o `X-Tenant-Id` escolhe o tenant da
+requisição sem credencial (fallback `default`), como nos exemplos abaixo. As respostas
+incluem `X-Correlation-Id`.
 
 ### Frontend
 
