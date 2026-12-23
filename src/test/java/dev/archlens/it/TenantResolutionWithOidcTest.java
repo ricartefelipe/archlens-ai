@@ -147,6 +147,6 @@ class TenantResolutionWithOidcTest {
     }
 
     private static String signed(JwtClaimsBuilder claims) {
-        return claims.issuer("https://archlens.test").expiresIn(300).sign();
+        return claims.issuer("https://archlens.test").audience("archlens-api").expiresIn(300).sign();
     }
 }

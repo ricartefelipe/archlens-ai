@@ -19,8 +19,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Papéis com identidade real: tokens assinados, verificados pelo quarkus-oidc,
- * com {@code realm_roles}, {@code email} e {@code tenant_id} como os do realm
- * do Keycloak, e {@code /v1} exigindo autenticação como em produção.
+ * com {@code aud}, {@code realm_roles}, {@code email} e {@code tenant_id} como
+ * os do realm do Keycloak, e {@code /v1} exigindo autenticação como em produção.
  */
 @QuarkusTest
 @TestProfile(OidcTokenTestProfile.class)
@@ -211,6 +211,7 @@ class RoleAuthorizationResourceTest {
 
     private RequestSpecification asUser(String email, String tenantId, String... roles) {
         String token = Jwt.issuer("https://keycloak.archlens.test/realms/archlens")
+                .audience("archlens-api")
                 .subject(email)
                 .preferredUserName(email)
                 .claim("email", email)
