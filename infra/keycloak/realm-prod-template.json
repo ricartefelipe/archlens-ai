@@ -153,7 +153,7 @@
       "credentials": [
         {
           "type": "password",
-          "value": "admin123",
+          "value": "${ARCHLENS_DEMO_ADMIN_PASSWORD}",
           "temporary": false
         }
       ],
@@ -172,7 +172,7 @@
       "credentials": [
         {
           "type": "password",
-          "value": "arch123",
+          "value": "${ARCHLENS_DEMO_ARCHITECT_PASSWORD}",
           "temporary": false
         }
       ],
@@ -191,7 +191,7 @@
       "credentials": [
         {
           "type": "password",
-          "value": "view123",
+          "value": "${ARCHLENS_DEMO_VIEWER_PASSWORD}",
           "temporary": false
         }
       ],

@@ -29,8 +29,16 @@ for _ in $(seq 1 60); do
   sleep 5
 done
 
-echo "▸ Seed demo-loja"
-BASE=http://localhost:8080 ARCHLENS_EMAIL=architect@archlens.dev ARCHLENS_PASSWORD=arch123 \
+# Senha de um usuário do realm de dev, lida do arquivo que o docker-compose.yml importa.
+senha_dev() {
+  python3 -c 'import json, sys; print(next(u["credentials"][0]["value"] for u in json.load(open(sys.argv[1]))["users"] if u["username"] == sys.argv[2]))' \
+    "$ROOT/infra/keycloak/archlens-realm.json" "$1"
+}
+
+echo "▸ Seed demo-loja (usuários do realm de dev)"
+BASE=http://localhost:8080 \
+  ARCHLENS_EMAIL=architect@archlens.dev ARCHLENS_PASSWORD="$(senha_dev architect@archlens.dev)" \
+  ARCHLENS_ADMIN_EMAIL=admin@archlens.dev ARCHLENS_ADMIN_PASSWORD="$(senha_dev admin@archlens.dev)" \
   "$ROOT/scripts/seed-demo-loja.sh"
 
 echo "▸ Playwright E2E (frontend dev com API real via proxy manual)"

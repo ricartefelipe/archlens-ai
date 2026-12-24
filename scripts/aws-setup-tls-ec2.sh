@@ -63,7 +63,7 @@ if [[ -f "$ENV_FILE" ]]; then
   sed -i "s|^APP_URL=.*|APP_URL=${HTTPS_BASE}|" "$ENV_FILE"
   sed -i "s|^KEYCLOAK_PUBLIC_URL=.*|KEYCLOAK_PUBLIC_URL=${HTTPS_BASE}/auth|" "$ENV_FILE"
   sed -i "s|^KEYCLOAK_ISSUER_URL=.*|KEYCLOAK_ISSUER_URL=${HTTPS_BASE}/auth/realms/archlens|" "$ENV_FILE"
-  "$ROOT/scripts/generate-keycloak-realm-prod.sh" "$HTTPS_BASE"
+  ENV_FILE="$ENV_FILE" "$ROOT/scripts/generate-keycloak-realm-prod.sh" "$HTTPS_BASE"
   scp -i "$ARCHLENS_KEY" -o StrictHostKeyChecking=accept-new \
     "$ENV_FILE" "${ARCHLENS_USER}@${ARCHLENS_HOST}:${DEPLOY_DIR}/.env.aws-pilot"
   scp -i "$ARCHLENS_KEY" -o StrictHostKeyChecking=accept-new \
