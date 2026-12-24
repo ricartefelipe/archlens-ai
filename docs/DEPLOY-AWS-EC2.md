@@ -26,6 +26,7 @@ Serviços internos (não expostos): Postgres+pgvector, RabbitMQ, worker-ai.
 |------|---------|
 | AWS CLI | Configurado (`aws configure`) |
 | SSH | Região `sa-east-1` (ou `AWS_REGION`) |
+| Python 3 | `python3` na máquina que implanta: o gerador do realm o usa para conferir o JSON |
 | OpenAI (opcional) | `OPENAI_API_KEY` em `.env.aws-pilot` para LLM/embeddings reais |
 
 ---
