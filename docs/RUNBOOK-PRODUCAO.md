@@ -130,7 +130,12 @@ Serviços: postgres, rabbitmq, keycloak, worker-ai, backend, frontend (+ nginx n
 
 ## 5. Pós-deploy
 
-1. Importar realm Keycloak (`infra/keycloak/archlens-realm.json`) ou equivalente gerenciado.
+1. Importar o realm de produção, `infra/keycloak/realm-prod.json`, que o
+   `scripts/generate-keycloak-realm-prod.sh` gera do `realm-prod-template.json` (na EC2, o
+   deploy gera o arquivo e o Keycloak o importa na primeira subida), ou equivalente
+   gerenciado. O `archlens-realm.json` é o realm de desenvolvimento, com credenciais
+   conhecidas, e não serve para produção. As senhas dos usuários de demonstração são geradas
+   na implantação ([usuários de demonstração](./DEPLOY-AWS-EC2.md#usuários-de-demonstração)).
    Os clientes que chamam a API precisam do mapeador de audiência `archlens-api`: sem ele,
    a API responde 401 a todo token. Em Keycloak já em uso, o realm é atualizado antes da API
    ([ordem de implantação](./DEPLOY-AWS-EC2.md#audiência-do-token-ordem-de-implantação)).
