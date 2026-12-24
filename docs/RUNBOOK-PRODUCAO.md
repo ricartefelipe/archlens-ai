@@ -108,7 +108,9 @@ Internet
 
 ## 4. Deploy (Docker Compose referência)
 
-Para produção single-node ou staging local:
+Para desenvolvimento ou staging local; o `docker-compose.yml` traz credenciais fixas de
+desenvolvimento (Postgres, admin do Keycloak e os usuários do `archlens-realm.json`) e não
+serve para produção:
 
 ```bash
 cp .env.example .env
