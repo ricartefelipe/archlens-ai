@@ -40,7 +40,7 @@ public class SecurityRolesFilter implements ContainerRequestFilter {
         }
 
         String method = requestContext.getMethod();
-        String path = requestContext.getUriInfo().getPath();
+        String path = normalizePath(requestContext.getUriInfo().getPath());
 
         if (!path.startsWith("v1/")) {
             return;
@@ -81,6 +81,17 @@ public class SecurityRolesFilter implements ContainerRequestFilter {
                 abort(requestContext);
             }
         }
+    }
+
+    /**
+     * O Quarkus REST entrega o caminho com a barra inicial ({@code /v1/...}),
+     * e as regras acima comparam sem ela. Sem normalizar, nenhuma era aplicada.
+     */
+    private static String normalizePath(String path) {
+        if (path == null) {
+            return "";
+        }
+        return path.startsWith("/") ? path.substring(1) : path;
     }
 
     private String extractEmail(ContainerRequestContext requestContext) {

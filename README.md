@@ -8,7 +8,7 @@ O ArchLens combina análise estática de código e artefatos técnicos, consulta
 
 | Camada | Tecnologia |
 |--------|------------|
-| Backend | Java 21, Quarkus 3.35, REST |
+| Backend | Java 21, Quarkus 3.40, REST |
 | Dados | PostgreSQL 16, pgvector, Liquibase |
 | Cache | Redis 7 |
 | Autenticação | Keycloak (OIDC), JWT no backend |
@@ -54,7 +54,15 @@ docker compose up -d
 - Swagger UI: `http://localhost:8080/q/swagger-ui`
 - Health: `http://localhost:8080/q/health`
 
-Header opcional: `X-Tenant-Id` (fallback `default`). As respostas incluem `X-Correlation-Id`.
+Tenant: em produção ele vem da credencial (claim `tenant_id` do token ou tenant da API key), e
+`X-Tenant-Id` não o troca; requisição sem credencial fora de `/public` recebe `401`, e
+credencial sem `tenant_id` recebe `403`. Só em `quarkus:dev` e nos testes, que rodam sem
+OIDC (`archlens.tenant.allow-anonymous-header`), o `X-Tenant-Id` escolhe o tenant da
+requisição sem credencial (fallback `default`), como nos exemplos abaixo. Essa chave
+nunca deve ser ligada fora de dev e teste, nem pela variável de ambiente
+`ARCHLENS_TENANT_ALLOW_ANONYMOUS_HEADER`: ligada, o filtro volta a aceitar o tenant do
+cabeçalho em requisição sem credencial, e só a regra de caminho de `/v1` continua a
+barrá-la. As respostas incluem `X-Correlation-Id`.
 
 ### Frontend
 

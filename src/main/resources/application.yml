@@ -84,6 +84,11 @@ quarkus:
       verification: none
     token:
       issuer: any
+      # Só aceita token emitido para a API: a assinatura do realm não basta.
+      # Os clientes que chamam a API (archlens-bff e archlens-frontend) põem
+      # archlens-api no aud pelo mapeador de audiência do realm; token sem aud
+      # ou destinado a outro cliente recebe 401 em /v1.
+      audience: archlens-api
 
   rest-client:
     worker-ai:
@@ -96,6 +101,11 @@ quarkus:
         enabled: true
 
 "%dev":
+  archlens:
+    tenant:
+      # Sem OIDC em desenvolvimento, o tenant da requisição sem credencial
+      # vem do X-Tenant-Id. Fora de dev e teste, isso é recusado com 401.
+      allow-anonymous-header: true
   quarkus:
     oidc:
       enabled: false
@@ -139,6 +149,8 @@ quarkus:
   archlens:
     commercial:
       enforce-quotas: false
+    tenant:
+      allow-anonymous-header: true
 
 rabbitmq-host: ${RABBITMQ_HOST:localhost}
 rabbitmq-port: ${RABBITMQ_PORT:5672}
@@ -178,6 +190,16 @@ archlens:
     sweep-every: ${ARCHLENS_ANALYSIS_SWEEP_EVERY:5m}
   rls:
     enabled: ${ARCHLENS_RLS_ENABLED:false}
+  tenant:
+    # O tenant vem da credencial (claim tenant_id do token ou atributo da API
+    # key) e o X-Tenant-Id não o troca. Ligado, a requisição sem credencial usa
+    # o tenant do cabeçalho; só os perfis dev e test fazem isso, porque rodam
+    # sem OIDC. Desligado, ela recebe 401 nas rotas fora de /public.
+    # Nunca ligue fora de dev e teste, nem pela variável de ambiente
+    # ARCHLENS_TENANT_ALLOW_ANONYMOUS_HEADER: ligada, o filtro volta a aceitar
+    # o tenant do cabeçalho em requisição sem credencial, e só a regra de
+    # caminho de /v1 continua a barrá-la.
+    allow-anonymous-header: false
   report:
     brand-name: ${ARCHLENS_REPORT_BRAND_NAME:ArchLens}
     logo-url: ${ARCHLENS_REPORT_LOGO_URL:}

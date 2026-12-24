@@ -1,36 +1,57 @@
 #!/usr/bin/env bash
 # Cria projeto demo-loja no piloto: zip sample → upload → análise.
 #
+# As senhas vêm de ARCHLENS_PASSWORD (architect) e ARCHLENS_ADMIN_PASSWORD (admin)
+# ou, sem elas, das ARCHLENS_DEMO_*_PASSWORD que o generate-keycloak-realm-prod.sh
+# grava no arquivo de segredos (.env.aws-pilot, ou ENV_FILE). Não há senha padrão.
+#
 # Uso:
-#   ./scripts/seed-demo-loja.sh
-#   BASE=http://56-124-121-17.sslip.io ./scripts/seed-demo-loja.sh
+#   ./scripts/seed-demo-loja.sh                     # piloto: BASE e senhas do .env.aws-pilot
+#   BASE=https://app.seudominio.com.br ./scripts/seed-demo-loja.sh
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 SAMPLE_DIR="$ROOT/samples/demo-loja"
 ZIP_FILE="/tmp/demo-loja-$$.zip"
+ENV_FILE="${ENV_FILE:-$ROOT/.env.aws-pilot}"
+
+# Valor de NOME no arquivo de segredos (vale a última linha), sem executar o arquivo.
+ler_segredo() {
+  local linha valor=""
+  [[ -f "$ENV_FILE" ]] || return 0
+  while IFS= read -r linha || [[ -n "$linha" ]]; do
+    [[ "$linha" == "$1="* ]] && valor="${linha#*=}"
+  done < "$ENV_FILE"
+  printf '%s' "$valor"
+}
 
 BASE="${BASE:-}"
-if [[ -z "$BASE" && -f "$ROOT/.env.aws-pilot" ]]; then
-  BASE="$(grep '^APP_URL=' "$ROOT/.env.aws-pilot" | cut -d= -f2-)"
+if [[ -z "$BASE" ]]; then
+  BASE="$(ler_segredo APP_URL)"
 fi
 if [[ -z "$BASE" && -f "$ROOT/.aws-deploy/last-ec2.env" ]]; then
   # shellcheck disable=SC1091
   source "$ROOT/.aws-deploy/last-ec2.env"
   BASE="http://${PILOT_DOMAIN:-$PUBLIC_IP}"
 fi
-BASE="${BASE:-http://56-124-121-17.sslip.io}"
-if [[ "$BASE" == https://* ]]; then
-  BASE="http://${BASE#https://}"
-fi
+BASE="${BASE:-http://localhost:8080}"
 
 EMAIL="${ARCHLENS_EMAIL:-architect@archlens.dev}"
-PASSWORD="${ARCHLENS_PASSWORD:-arch123}"
+PASSWORD="${ARCHLENS_PASSWORD:-$(ler_segredo ARCHLENS_DEMO_ARCHITECT_PASSWORD)}"
 ADMIN_EMAIL="${ARCHLENS_ADMIN_EMAIL:-admin@archlens.dev}"
-ADMIN_PASSWORD="${ARCHLENS_ADMIN_PASSWORD:-admin123}"
+ADMIN_PASSWORD="${ARCHLENS_ADMIN_PASSWORD:-$(ler_segredo ARCHLENS_DEMO_ADMIN_PASSWORD)}"
 TENANT="${ARCHLENS_TENANT:-tenant-1}"
 PROJECT_NAME="${PROJECT_NAME:-demo-loja}"
+
+if [[ -z "$PASSWORD" || "$PASSWORD" == GERADO ]]; then
+  echo "Sem senha para $EMAIL: defina ARCHLENS_PASSWORD ou gere o realm, que grava ARCHLENS_DEMO_ARCHITECT_PASSWORD em $ENV_FILE." >&2
+  exit 1
+fi
+if [[ -z "$ADMIN_PASSWORD" || "$ADMIN_PASSWORD" == GERADO ]]; then
+  echo "Sem senha para $ADMIN_EMAIL: defina ARCHLENS_ADMIN_PASSWORD ou gere o realm, que grava ARCHLENS_DEMO_ADMIN_PASSWORD em $ENV_FILE." >&2
+  exit 1
+fi
 
 cleanup() { rm -f "$ZIP_FILE"; }
 trap cleanup EXIT
@@ -46,11 +67,15 @@ echo "▸ Empacotando sample"
   zip -qr "$ZIP_FILE" .
 )
 
+# O corpo do login vai pela entrada padrão do curl: a senha não aparece na linha de comando.
 login() {
   local user=$1 pass=$2
-  curl -sf -X POST "$BASE/public/auth/login" \
-    -H 'Content-Type: application/json' \
-    -d "{\"email\":\"$user\",\"password\":\"$pass\"}"
+  LOGIN_EMAIL="$user" LOGIN_PASSWORD="$pass" python3 -c \
+    'import json, os; print(json.dumps({"email": os.environ["LOGIN_EMAIL"], "password": os.environ["LOGIN_PASSWORD"]}))' \
+    | curl -sf -X POST "$BASE/public/auth/login" \
+        -H 'Content-Type: application/json' \
+        --data-binary @- \
+    || { echo "Login de $user falhou em $BASE: senha recusada ou API fora do ar." >&2; return 1; }
 }
 
 echo "▸ Login admin (libera quota se necessário)"
@@ -128,7 +153,7 @@ for _ in $(seq 1 90); do
     echo "  Chat:     $BASE/projects/$PROJECT_ID/chat?analysisId=$ANALYSIS_ID"
     echo "  Export:   $BASE/v1/projects/$PROJECT_ID/analyses/$ANALYSIS_ID/report?format=pdf"
     echo "  Riscos:   $RISKS — ${SUMMARY}"
-    echo "  Login:    $EMAIL / $PASSWORD"
+    echo "  Login:    $EMAIL"
     exit 0
   fi
   if [[ "$STATUS" == "FAILED" ]]; then
