@@ -77,8 +77,6 @@ else
     KEYCLOAK_BFF_CLIENT_SECRET="$(openssl rand -hex 24)"
     echo "KEYCLOAK_BFF_CLIENT_SECRET=${KEYCLOAK_BFF_CLIENT_SECRET}" >> "$ENV_FILE"
   fi
-  KEYCLOAK_BFF_CLIENT_SECRET="$(grep '^KEYCLOAK_BFF_CLIENT_SECRET=' "$ENV_FILE" | cut -d= -f2-)"
-  export KEYCLOAK_BFF_CLIENT_SECRET
   if ! grep -q '^ARCHLENS_ENFORCE_QUOTAS=' "$ENV_FILE"; then
     echo "ARCHLENS_ENFORCE_QUOTAS=false" >> "$ENV_FILE"
   fi
@@ -102,8 +100,7 @@ else
 fi
 
 echo "▸ Gerando realm Keycloak para $BASE_URL"
-export KEYCLOAK_BFF_CLIENT_SECRET="${KEYCLOAK_BFF_CLIENT_SECRET:-$(grep '^KEYCLOAK_BFF_CLIENT_SECRET=' "$ENV_FILE" | cut -d= -f2-)}"
-"$ROOT/scripts/generate-keycloak-realm-prod.sh" "$BASE_URL"
+ENV_FILE="$ENV_FILE" "$ROOT/scripts/generate-keycloak-realm-prod.sh" "$BASE_URL"
 
 echo "▸ Sincronizando código na EC2..."
 "${SSH[@]}" "sudo mkdir -p /opt/archlens && sudo chown ${ARCHLENS_USER}:${ARCHLENS_USER} /opt/archlens"
@@ -149,9 +146,9 @@ echo "  Health:   ${BASE_URL}/health"
 echo "  Keycloak: ${KEYCLOAK_PUBLIC}/"
 echo "  Admin KC: ${KEYCLOAK_PUBLIC}/admin (user admin, senha em .env.aws-pilot)"
 echo ""
-echo "Login demo (realm importado):"
-echo "  admin@archlens.dev / admin123  (platform admin + tenant-1)"
-echo "  architect@archlens.dev / arch123"
+echo "Login demo (realm importado): admin@archlens.dev, architect@archlens.dev, viewer@archlens.dev"
+echo "  Senhas em $ENV_FILE (ARCHLENS_DEMO_*_PASSWORD); Keycloak que já tinha o realm"
+echo "  mantém as dele: ver \"Usuários de demonstração\" em docs/DEPLOY-AWS-EC2.md"
 echo ""
 echo "TLS (recomendado):"
 echo "  source .aws-deploy/last-ec2.env"
