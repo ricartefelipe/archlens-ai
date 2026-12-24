@@ -116,6 +116,10 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
+Se o volume `pgdata` vem de antes da exigência de audiência do token, o Keycloak mantém o
+realm antigo e, com o backend novo, todo login termina em 401 em `/v1`: atualize o realm pelo
+caminho do compose local da [ordem de implantação](./DEPLOY-AWS-EC2.md#audiência-do-token-ordem-de-implantação).
+
 **AWS EC2 (piloto/prod — padrão Fluxe):** ver [DEPLOY-AWS-EC2.md](./DEPLOY-AWS-EC2.md).
 
 Serviços: postgres, rabbitmq, keycloak, worker-ai, backend, frontend (+ nginx na EC2).
@@ -125,6 +129,9 @@ Serviços: postgres, rabbitmq, keycloak, worker-ai, backend, frontend (+ nginx n
 ## 5. Pós-deploy
 
 1. Importar realm Keycloak (`infra/keycloak/archlens-realm.json`) ou equivalente gerenciado.
+   Os clientes que chamam a API precisam do mapeador de audiência `archlens-api`: sem ele,
+   a API responde 401 a todo token. Em Keycloak já em uso, o realm é atualizado antes da API
+   ([ordem de implantação](./DEPLOY-AWS-EC2.md#audiência-do-token-ordem-de-implantação)).
 2. Criar usuário platform `admin` com role `admin`.
 3. Validar health: `GET /q/health`, worker `GET /health`.
 4. Smoke: login → projeto → upload → análise → export PDF.
@@ -232,6 +239,9 @@ restrito com contexto de tenant por sessão fica registrado como melhoria.
 
 1. Manter migration Liquibase forward-only; rollback = deploy versão anterior + backup DB se migration irreversível.
 2. Worker e backend devem ser versionados juntos (contrato analyze/ingest).
+3. Audiência do token: voltar o backend a uma versão que não exige `aud` não pede mudança
+   no realm; o mapeador de audiência pode ficar. Removê-lo com o backend atual no ar faz
+   todo login receber 401 ([detalhes](./DEPLOY-AWS-EC2.md#audiência-do-token-ordem-de-implantação)).
 
 ---
 
