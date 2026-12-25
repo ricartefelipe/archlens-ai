@@ -14,6 +14,11 @@ const backendOrigin = process.env.BACKEND_ORIGIN ?? "http://localhost:8080";
 const nextConfig: NextConfig = {
   output: "standalone",
   agentRules: false,
+  experimental: {
+    // Desliga também o aviso do próprio Next sobre versão instalada com
+    // vulnerabilidade conhecida, no next dev e no next build.
+    agentUpgrade: false,
+  },
   rewrites() {
     return {
       beforeFiles: API_PREFIXES.map((prefix) => ({
