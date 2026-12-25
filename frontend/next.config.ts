@@ -13,6 +13,7 @@ const backendOrigin = process.env.BACKEND_ORIGIN ?? "http://localhost:8080";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  agentRules: false,
   rewrites() {
     return {
       beforeFiles: API_PREFIXES.map((prefix) => ({
