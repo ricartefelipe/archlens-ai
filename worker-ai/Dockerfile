@@ -7,7 +7,7 @@
 #   docker pull python:3.12-alpine && \
 #     docker inspect python:3.12-alpine --format '{{index .RepoDigests 0}}'
 # Fixar digest não corrige CVE: reconstrua a imagem após atualizar o digest.
-FROM python:3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
+FROM python:3.15-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
 
 WORKDIR /app
 
