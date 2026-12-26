@@ -1,4 +1,4 @@
-fastapi==0.165.0
+fastapi==0.168.4
 uvicorn[standard]==0.54.0
 psycopg[binary]==3.3.9
 pgvector==0.3.6
